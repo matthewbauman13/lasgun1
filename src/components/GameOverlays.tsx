@@ -1,5 +1,6 @@
 import { Play, RotateCcw } from 'lucide-react';
 import { CameraView, Difficulty, GameState, HudSnapshot } from '../game/types';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface GameOverlaysProps {
   gameState: GameState;
@@ -196,7 +197,7 @@ export function GameOverlays({
           </div>
 
           {/* Footer Action & Best Score */}
-          <div className="mt-7 pt-5 border-t border-amber-800/35 flex items-center justify-between gap-4">
+          <div className="mt-7 pt-5 border-t border-amber-800/35 flex flex-wrap items-center justify-between gap-3">
             <div className="text-xs text-stone-400 font-mono tabular-nums">
               Best Score:{' '}
               <span className="text-amber-100 font-semibold">
@@ -204,14 +205,17 @@ export function GameOverlays({
               </span>
             </div>
 
-            <button
-              type="button"
-              onClick={onStartGame}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-stone-950 font-display font-bold text-sm tracking-wide transition-colors whitespace-nowrap shrink-0"
-            >
-              <Play className="w-4 h-4 fill-current" aria-hidden="true" />
-              <span>Start Game</span>
-            </button>
+            <div className="flex items-center gap-2.5">
+              <PWAInstallButton />
+              <button
+                type="button"
+                onClick={onStartGame}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-stone-950 font-display font-bold text-sm tracking-wide transition-colors whitespace-nowrap shrink-0"
+              >
+                <Play className="w-4 h-4 fill-current" aria-hidden="true" />
+                <span>Start Game</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -268,6 +272,7 @@ export function GameOverlays({
             >
               Restart Arena
             </button>
+            <PWAInstallButton fullWidth />
             <button
               type="button"
               onClick={onQuitToTitle}

@@ -2,7 +2,11 @@ import { Check, Download, ExternalLink, FolderArchive, Monitor, X } from 'lucide
 import { useState } from 'react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 
-export function PWAInstallButton() {
+interface PWAInstallButtonProps {
+  fullWidth?: boolean;
+}
+
+export function PWAInstallButton({ fullWidth = false }: PWAInstallButtonProps) {
   const { isInstallable, isInstalled, isIOS, offlineReady, install } = usePWAInstall();
   const [showModal, setShowModal] = useState(false);
 
@@ -20,10 +24,14 @@ export function PWAInstallButton() {
         type="button"
         onClick={() => setShowModal(true)}
         title="Download offline package or install desktop app"
-        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-amber-600/60 bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+        className={
+          fullWidth
+            ? 'w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded border border-amber-800/60 hover:bg-stone-800 text-stone-200 font-medium text-sm transition-colors whitespace-nowrap cursor-pointer'
+            : 'inline-flex items-center gap-1.5 px-3 py-2 rounded border border-amber-800/60 hover:bg-stone-800 text-stone-300 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer'
+        }
       >
-        <Download className="w-3.5 h-3.5 text-amber-400 shrink-0" aria-hidden="true" />
-        <span className="hidden sm:inline">Download Offline</span>
+        <Download className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
+        <span>Download Offline</span>
       </button>
 
       {showModal && (

@@ -8,7 +8,6 @@ import {
   Zap,
 } from 'lucide-react';
 import { CameraView, FireMode, GameState, HudSnapshot } from '../game/types';
-import { PWAInstallButton } from './PWAInstallButton';
 
 interface GameHudProps {
   hud: HudSnapshot;
@@ -274,8 +273,6 @@ export function GameHud({
         )}
 
         <div className="flex items-center gap-1.5">
-          <PWAInstallButton />
-
           <button
             type="button"
             onClick={onToggleMute}
