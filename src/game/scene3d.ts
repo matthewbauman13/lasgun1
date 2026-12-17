@@ -582,44 +582,6 @@ export class SunlanceRenderer3D {
     this.scene.add(outerFloor);
     this.disposables.push(outerGeo, outerMat);
 
-    // Outer Instanced Jagged Basalt Crags framing the proving bastion (clear of South Courtyard)
-    const rockGeo = new THREE.DodecahedronGeometry(1.85, 0);
-    const rockMat = new THREE.MeshStandardMaterial({
-      color: 0x221c1a,
-      roughness: 0.88,
-      metalness: 0.14,
-      flatShading: true,
-    });
-    const rockCount = 44;
-    const rocks = new THREE.InstancedMesh(rockGeo, rockMat, rockCount);
-    const dummy = new THREE.Object3D();
-    let placedRocks = 0;
-    for (let i = 0; i < rockCount + 12 && placedRocks < rockCount; i++) {
-      const angle = (i / (rockCount + 12)) * Math.PI * 2 + (i % 3) * 0.08;
-      const distX = HALF_W + 7 + (i % 5) * 4.5;
-      const distZ = HALF_H + 6 + ((i * 7) % 5) * 4.0;
-      const rx = Math.cos(angle) * distX;
-      const rz = Math.sin(angle) * distZ;
-      // Leave South Approach Courtyard lane clear
-      if (rz > HALF_H - 3 && Math.abs(rx) < 13.5) continue;
-
-      dummy.position.set(rx, -0.35 + (i % 3) * 0.35, rz);
-      dummy.rotation.set(i * 0.5, i * 1.1, i * 0.3);
-      const s = 0.85 + ((i * 13) % 10) * 0.14;
-      dummy.scale.set(s * 1.25, s * (0.85 + (i % 4) * 0.3), s);
-      dummy.updateMatrix();
-      rocks.setMatrixAt(placedRocks, dummy.matrix);
-      _color.setHex(placedRocks % 2 === 0 ? 0x241d1b : 0x191413);
-      rocks.setColorAt(placedRocks, _color);
-      placedRocks++;
-    }
-    rocks.count = placedRocks;
-    rocks.instanceMatrix.needsUpdate = true;
-    if (rocks.instanceColor) rocks.instanceColor.needsUpdate = true;
-    rocks.computeBoundingSphere();
-    this.scene.add(rocks);
-    this.disposables.push(rockGeo, rockMat);
-
     // Main Imperial Bastion Iron Deck (60 x 36)
     const deckGeo = new THREE.BoxGeometry(HALF_W * 2, 0.34, HALF_H * 2);
     const deckMat = new THREE.MeshStandardMaterial({
