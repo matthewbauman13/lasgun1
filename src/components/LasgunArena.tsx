@@ -581,18 +581,6 @@ export function LasgunArena({
         p.dashTimer -= dt;
         p.vx = p.dashDir.x * 820;
         p.vy = p.dashDir.y * 820;
-        if (Math.random() < 0.75) {
-          sim.particles.push({
-            x: p.x,
-            y: p.y,
-            vx: -p.dashDir.x * 60,
-            vy: -p.dashDir.y * 60,
-            life: 0.16,
-            maxLife: 0.16,
-            size: 5,
-            color: '#38bdf8',
-          });
-        }
       } else {
         // Continuous 360-degree camera spin (Arrows, Z/C, or HUD spin buttons)
         const keySpin =
@@ -816,17 +804,17 @@ export function LasgunArena({
         enemy.angle = Math.atan2(dirY, dirX);
 
         if (enemy.kind === 'SKIRMISHER') {
-          const spd = (135 + Math.min(45, sim.wave * 4)) * diffSpeed;
+          const spd = (52 + Math.min(24, sim.wave * 2)) * diffSpeed;
           enemy.vx = dirX * spd;
           enemy.vy = dirY * spd;
         } else if (enemy.kind === 'SENTINEL') {
           const desiredDist = 290;
           if (dist > desiredDist + 40) {
-            enemy.vx = dirX * 92 * diffSpeed;
-            enemy.vy = dirY * 92 * diffSpeed;
+            enemy.vx = dirX * 38 * diffSpeed;
+            enemy.vy = dirY * 38 * diffSpeed;
           } else if (dist < desiredDist - 50) {
-            enemy.vx = -dirX * 70 * diffSpeed;
-            enemy.vy = -dirY * 70 * diffSpeed;
+            enemy.vx = -dirX * 28 * diffSpeed;
+            enemy.vy = -dirY * 28 * diffSpeed;
           } else {
             enemy.vx *= 0.85;
             enemy.vy *= 0.85;
@@ -841,7 +829,7 @@ export function LasgunArena({
             enemy.vx *= 0.5;
             enemy.vy *= 0.5;
             if (enemy.telegraphTimer <= 0) {
-              const boltSpd = 430 * diffSpeed;
+              const boltSpd = 380 * diffSpeed;
               sim.bolts.push({
                 id: nextEntityIdRef.current++,
                 x: enemy.x + dirX * (enemy.radius + 6),
@@ -859,15 +847,15 @@ export function LasgunArena({
             }
           }
         } else {
-          const spd = (115 + Math.min(40, sim.wave * 3)) * diffSpeed;
+          const spd = (42 + Math.min(18, sim.wave * 1.5)) * diffSpeed;
           if (dist < 250 && enemy.fireTimer <= 0) {
             enemy.telegraphTimer = 0.45;
             enemy.fireTimer = 2.6;
           }
           if (enemy.telegraphTimer > 0) {
             enemy.telegraphTimer -= dt;
-            enemy.vx = dirX * 340 * diffSpeed;
-            enemy.vy = dirY * 340 * diffSpeed;
+            enemy.vx = dirX * 150 * diffSpeed;
+            enemy.vy = dirY * 150 * diffSpeed;
           } else {
             enemy.fireTimer -= dt;
             enemy.vx = dirX * spd;

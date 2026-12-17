@@ -1862,7 +1862,7 @@ export class SunlanceRenderer3D {
         const s = 1 + Math.sin(nowMs * 0.012) * 0.08;
         this.playerRig.overdriveRing.scale.set(s, s, s);
       }
-      this.playerRig.dashThruster.visible = p.dashTimer > 0;
+      this.playerRig.dashThruster.visible = false;
 
       // Thermal radiator glow & barrel mode accent
       if (p.overheated) {
