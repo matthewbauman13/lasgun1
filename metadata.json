@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix Remix Remix Relay Workspace",
+  "description": "A clean product operations workspace for tracking engineering tasks, sprint capacity, and release deliverables.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

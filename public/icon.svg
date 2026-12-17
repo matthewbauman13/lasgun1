@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#0c090a" />
+  <rect x="28" y="28" width="456" height="456" rx="76" fill="none" stroke="#92400e" stroke-width="8" opacity="0.7" />
+  <circle cx="256" cy="256" r="144" fill="none" stroke="#d97706" stroke-width="6" opacity="0.35" />
+  <!-- Imperial Sunlance Aquila -->
+  <path d="M256 122l22 36-22 198-22-198 22-36z" fill="#f59e0b" />
+  <path d="M224 186L72 146l18 36 126 24-96 16 24 30 78-10 2-56z" fill="#fbbf24" />
+  <path d="M288 186l152-40-18 36-126 24 96 16-24 30-78-10-2-56z" fill="#fbbf24" />
+  <!-- Crimson Auspex Core -->
+  <circle cx="256" cy="216" r="24" fill="#0c090a" />
+  <circle cx="256" cy="216" r="14" fill="#ef4444" />
+  <rect x="251" y="246" width="10" height="104" rx="4" fill="#ef4444" />
+</svg>
