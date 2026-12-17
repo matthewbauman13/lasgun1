@@ -23,6 +23,7 @@ export default function App() {
   const [difficulty, setDifficulty] = useState<Difficulty>('STANDARD');
   const [fireMode, setFireMode] = useState<FireMode>('PULSE');
   const [cameraView, setCameraView] = useState<CameraView>('TILT');
+  const [spinDir, setSpinDir] = useState<-1 | 0 | 1>(0);
   const [muted, setMuted] = useState(false);
   const [runNonce, setRunNonce] = useState(0);
   const [ventSignal, setVentSignal] = useState(0);
@@ -52,12 +53,14 @@ export default function App() {
   }));
 
   const handleStartGame = useCallback(() => {
+    setSpinDir(0);
     setIsNewHighScore(false);
     setRunNonce((n) => n + 1);
     setGameState('PLAYING');
   }, []);
 
   const handleTogglePause = useCallback(() => {
+    setSpinDir(0);
     setGameState((prev) => {
       if (prev === 'PLAYING') return 'PAUSED';
       if (prev === 'PAUSED') return 'PLAYING';
@@ -75,6 +78,7 @@ export default function App() {
 
   const handleGameOver = useCallback(
     (finalSnapshot: HudSnapshot) => {
+      setSpinDir(0);
       setHud(finalSnapshot);
       if (finalSnapshot.score > highScore) {
         setHighScore(finalSnapshot.score);
@@ -90,7 +94,12 @@ export default function App() {
     [highScore]
   );
 
+  const handleStartWave = useCallback(() => {
+    setStartWaveSignal((s) => s + 1);
+  }, []);
+
   const handleQuitToTitle = useCallback(() => {
+    setSpinDir(0);
     lasgunAudio.stopBeam();
     setGameState('TITLE_MENU');
   }, []);
@@ -106,6 +115,8 @@ export default function App() {
         onTogglePause={handleTogglePause}
         onSwitchMode={setFireMode}
         onSwitchCameraView={setCameraView}
+        onSpinStart={setSpinDir}
+        onSpinEnd={() => setSpinDir(0)}
         onVentHeat={() => setVentSignal((v) => v + 1)}
       />
 
@@ -115,6 +126,7 @@ export default function App() {
           difficulty={difficulty}
           fireMode={fireMode}
           cameraView={cameraView}
+          spinDir={spinDir}
           runNonce={runNonce}
           ventSignal={ventSignal}
           startWaveSignal={startWaveSignal}
@@ -123,7 +135,7 @@ export default function App() {
           onSwitchMode={setFireMode}
           onSwitchCameraView={setCameraView}
           onTogglePause={handleTogglePause}
-          onStartWave={() => setStartWaveSignal((s) => s + 1)}
+          onStartWave={handleStartWave}
           onGameOver={handleGameOver}
         />
 

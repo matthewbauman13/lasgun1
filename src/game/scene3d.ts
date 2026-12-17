@@ -74,6 +74,7 @@ export interface RenderSyncState {
   pointerDown: boolean;
   screenShake: number;
   cameraView: CameraView;
+  cameraYaw: number;
   gateOpen: boolean;
 }
 
@@ -317,7 +318,10 @@ export class SunlanceRenderer3D {
   // Camera state
   private camPos = new THREE.Vector3(0, 36.5, 34);
   private camLook = new THREE.Vector3(0, 0, 10.3);
+  private camHeight = 36.5;
+  private camOrbitDist = 22.8;
   private currentFov = TACTICAL_FOV;
+  private renderedCamYaw = 0;
   private raycaster = new THREE.Raycaster();
   private ndcPointer = new THREE.Vector2();
 
@@ -1712,6 +1716,8 @@ export class SunlanceRenderer3D {
       }
 
       const eyeY = EYE_HEIGHT + walkBobY;
+      this.camHeight = EYE_HEIGHT;
+      this.camOrbitDist = 0;
       this.camPos.set(px, eyeY, pz);
       const cosPitch = Math.cos(p.pitch);
       const lookDirX = Math.cos(p.angle) * cosPitch;
@@ -1726,14 +1732,23 @@ export class SunlanceRenderer3D {
         this.camLook.z + shakeZ
       );
     } else if (state.cameraView === 'OVERHEAD') {
-      _vec3A.set(px * 0.08, 49, 2.2 + pz * 0.2);
-      _vec3B.set(px * 0.08, 0, pz * 0.2);
-      this.camPos.x = THREE.MathUtils.damp(this.camPos.x, _vec3A.x, 7, dt);
-      this.camPos.y = THREE.MathUtils.damp(this.camPos.y, _vec3A.y, 7, dt);
-      this.camPos.z = THREE.MathUtils.damp(this.camPos.z, _vec3A.z, 7, dt);
-      this.camLook.x = THREE.MathUtils.damp(this.camLook.x, _vec3B.x, 7, dt);
-      this.camLook.y = THREE.MathUtils.damp(this.camLook.y, _vec3B.y, 7, dt);
-      this.camLook.z = THREE.MathUtils.damp(this.camLook.z, _vec3B.z, 7, dt);
+      this.renderedCamYaw = THREE.MathUtils.damp(this.renderedCamYaw, state.cameraYaw, 10, dt);
+      const targetX = px * 0.08;
+      const targetZ = pz * 0.2;
+
+      this.camLook.x = THREE.MathUtils.damp(this.camLook.x, targetX, 10, dt);
+      this.camLook.y = THREE.MathUtils.damp(this.camLook.y, 0, 10, dt);
+      this.camLook.z = THREE.MathUtils.damp(this.camLook.z, targetZ, 10, dt);
+      this.camHeight = THREE.MathUtils.damp(this.camHeight, 49, 10, dt);
+      this.camOrbitDist = THREE.MathUtils.damp(this.camOrbitDist, 2.2, 10, dt);
+
+      const sinY = Math.sin(this.renderedCamYaw);
+      const cosY = Math.cos(this.renderedCamYaw);
+      this.camPos.set(
+        this.camLook.x - sinY * this.camOrbitDist,
+        this.camHeight,
+        this.camLook.z + cosY * this.camOrbitDist
+      );
 
       let shakeX = 0;
       let shakeZ = 0;
@@ -1744,15 +1759,24 @@ export class SunlanceRenderer3D {
       this.camera.position.set(this.camPos.x + shakeX, this.camPos.y, this.camPos.z + shakeZ);
       this.camera.lookAt(this.camLook.x, this.camLook.y, this.camLook.z);
     } else {
-      // Tactical 2.5D Tilt with smooth tracking across arena & approach courtyard
-      _vec3A.set(px * 0.28, 36.5, pz * 0.44 + 23.5);
-      _vec3B.set(px * 0.24, 0, pz * 0.38 + 1.2);
-      this.camPos.x = THREE.MathUtils.damp(this.camPos.x, _vec3A.x, 7, dt);
-      this.camPos.y = THREE.MathUtils.damp(this.camPos.y, _vec3A.y, 7, dt);
-      this.camPos.z = THREE.MathUtils.damp(this.camPos.z, _vec3A.z, 7, dt);
-      this.camLook.x = THREE.MathUtils.damp(this.camLook.x, _vec3B.x, 7, dt);
-      this.camLook.y = THREE.MathUtils.damp(this.camLook.y, _vec3B.y, 7, dt);
-      this.camLook.z = THREE.MathUtils.damp(this.camLook.z, _vec3B.z, 7, dt);
+      // Tactical 2.5D Tilt with full 360-degree orbital yaw & smooth arena tracking
+      this.renderedCamYaw = THREE.MathUtils.damp(this.renderedCamYaw, state.cameraYaw, 10, dt);
+      const targetX = px * 0.24;
+      const targetZ = pz * 0.38 + 1.2;
+
+      this.camLook.x = THREE.MathUtils.damp(this.camLook.x, targetX, 10, dt);
+      this.camLook.y = THREE.MathUtils.damp(this.camLook.y, 0, 10, dt);
+      this.camLook.z = THREE.MathUtils.damp(this.camLook.z, targetZ, 10, dt);
+      this.camHeight = THREE.MathUtils.damp(this.camHeight, 36.5, 10, dt);
+      this.camOrbitDist = THREE.MathUtils.damp(this.camOrbitDist, 22.8, 10, dt);
+
+      const sinY = Math.sin(this.renderedCamYaw);
+      const cosY = Math.cos(this.renderedCamYaw);
+      this.camPos.set(
+        this.camLook.x - sinY * this.camOrbitDist,
+        this.camHeight,
+        this.camLook.z + cosY * this.camOrbitDist
+      );
 
       let shakeX = 0;
       let shakeZ = 0;

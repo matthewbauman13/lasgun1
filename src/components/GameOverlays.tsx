@@ -137,8 +137,12 @@ export function GameOverlays({
               <p className="text-stone-400 mt-0.5">Evasive dash</p>
             </div>
             <div>
+              <span className="font-mono font-semibold text-amber-100">← → / Z C</span>
+              <p className="text-stone-400 mt-0.5">Spin camera 360°</p>
+            </div>
+            <div>
               <span className="font-mono font-semibold text-amber-100">R / V</span>
-              <p className="text-stone-400 mt-0.5">Vent heat · 3D camera</p>
+              <p className="text-stone-400 mt-0.5">Vent heat · Switch view</p>
             </div>
           </div>
 

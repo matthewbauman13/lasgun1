@@ -2,6 +2,8 @@ import {
   Flame,
   Pause,
   Play,
+  RotateCcw,
+  RotateCw,
   Shield,
   Volume2,
   VolumeX,
@@ -18,6 +20,8 @@ interface GameHudProps {
   onTogglePause: () => void;
   onSwitchMode: (mode: FireMode) => void;
   onSwitchCameraView: (view: CameraView) => void;
+  onSpinStart: (dir: -1 | 1) => void;
+  onSpinEnd: () => void;
   onVentHeat: () => void;
 }
 
@@ -46,6 +50,8 @@ export function GameHud({
   onTogglePause,
   onSwitchMode,
   onSwitchCameraView,
+  onSpinStart,
+  onSpinEnd,
   onVentHeat,
 }: GameHudProps) {
   const hpPct = Math.max(0, Math.min(100, Math.round((hud.hp / hud.maxHp) * 100)));
@@ -175,6 +181,38 @@ export function GameHud({
       <div className="flex items-center gap-3 sm:gap-4 shrink-0">
         {gameState !== 'TITLE_MENU' && (
           <>
+            {/* 360-Degree Camera Spin Left / Right */}
+            <div
+              className="hidden sm:inline-flex items-center p-0.5 bg-stone-900 border border-amber-800/45 rounded"
+              role="group"
+              aria-label="Spin camera 360 degrees"
+            >
+              <button
+                type="button"
+                onPointerDown={() => onSpinStart(-1)}
+                onPointerUp={onSpinEnd}
+                onPointerLeave={onSpinEnd}
+                onPointerCancel={onSpinEnd}
+                aria-label="Spin camera left"
+                title="Hold to spin camera left 360° (← or Z)"
+                className="p-1.5 rounded-sm text-stone-300 hover:text-amber-100 hover:bg-stone-800 active:bg-amber-700/40 transition-colors cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onPointerDown={() => onSpinStart(1)}
+                onPointerUp={onSpinEnd}
+                onPointerLeave={onSpinEnd}
+                onPointerCancel={onSpinEnd}
+                aria-label="Spin camera right"
+                title="Hold to spin camera right 360° (→ or C)"
+                className="p-1.5 rounded-sm text-stone-300 hover:text-amber-100 hover:bg-stone-800 active:bg-amber-700/40 transition-colors cursor-pointer"
+              >
+                <RotateCw className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </div>
+
             {/* Interactive Camera View Switch */}
             <div
               className="hidden md:inline-flex items-center p-0.5 bg-stone-900 border border-amber-800/45 rounded"

@@ -34,6 +34,7 @@ interface LasgunArenaProps {
   difficulty: Difficulty;
   fireMode: FireMode;
   cameraView: CameraView;
+  spinDir: -1 | 0 | 1;
   runNonce: number;
   ventSignal: number;
   startWaveSignal: number;
@@ -116,6 +117,7 @@ export function LasgunArena({
   difficulty: _difficulty,
   fireMode,
   cameraView,
+  spinDir,
   runNonce,
   ventSignal,
   startWaveSignal,
@@ -156,6 +158,8 @@ export function LasgunArena({
     down: false,
   });
   const lastClientRef = useRef<{ x: number; y: number } | null>(null);
+  const middleDragXRef = useRef<number | null>(null);
+  const cameraYawRef = useRef(0);
   const hitMarkerTimerRef = useRef(0);
   const damageFlashTimerRef = useRef(0);
 
@@ -164,26 +168,34 @@ export function LasgunArena({
   const difficultyRef = useRef(_difficulty);
   const fireModeRef = useRef(fireMode);
   const cameraViewRef = useRef(cameraView);
+  const spinDirRef = useRef(spinDir);
   const highScoreRef = useRef(highScore);
+  const onHudUpdateRef = useRef(onHudUpdate);
+  const onGameOverRef = useRef(onGameOver);
 
   gameStateRef.current = gameState;
   difficultyRef.current = _difficulty;
   fireModeRef.current = fireMode;
   cameraViewRef.current = cameraView;
+  spinDirRef.current = spinDir;
   highScoreRef.current = highScore;
+  onHudUpdateRef.current = onHudUpdate;
+  onGameOverRef.current = onGameOver;
 
   // Reset simulation whenever runNonce increments
   useEffect(() => {
     simRef.current = createInitialSim();
     nextEntityIdRef.current = 500;
     pointerRef.current.down = false;
+    cameraYawRef.current = 0;
+    middleDragXRef.current = null;
     lasgunAudio.stopBeam();
 
     const s = simRef.current;
     const inside = isInsideArena(s.player.x, s.player.y);
     setWaveBanner({ wave: 1, visible: false });
     setWavePrep({ wave: 1, pending: true, insideArena: inside });
-    onHudUpdate({
+    onHudUpdateRef.current({
       hp: s.player.hp,
       maxHp: s.player.maxHp,
       heat: s.player.heat,
@@ -203,7 +215,7 @@ export function LasgunArena({
       wavePending: true,
       insideArena: inside,
     });
-  }, [runNonce, onHudUpdate]);
+  }, [runNonce]);
 
   // Spawn pending wave when player triggers Start Wave
   useEffect(() => {
@@ -381,10 +393,18 @@ export function LasgunArena({
             dx = cos * fwd - sin * strafe;
             dy = sin * fwd + cos * strafe;
           } else {
-            if (keysRef.current.has('w') || keysRef.current.has('arrowup')) dy -= 1;
-            if (keysRef.current.has('s') || keysRef.current.has('arrowdown')) dy += 1;
-            if (keysRef.current.has('a') || keysRef.current.has('arrowleft')) dx -= 1;
-            if (keysRef.current.has('d') || keysRef.current.has('arrowright')) dx += 1;
+            const fwd =
+              (keysRef.current.has('w') || keysRef.current.has('arrowup') ? 1 : 0) -
+              (keysRef.current.has('s') || keysRef.current.has('arrowdown') ? 1 : 0);
+            const strafe =
+              (keysRef.current.has('d') ? 1 : 0) - (keysRef.current.has('a') ? 1 : 0);
+            const yaw = cameraYawRef.current;
+            const fwdX = Math.sin(yaw);
+            const fwdY = -Math.cos(yaw);
+            const rightX = Math.cos(yaw);
+            const rightY = Math.sin(yaw);
+            dx = fwdX * fwd + rightX * strafe;
+            dy = fwdY * fwd + rightY * strafe;
           }
 
           if (dx === 0 && dy === 0) {
@@ -574,6 +594,12 @@ export function LasgunArena({
           });
         }
       } else {
+        // Continuous 360-degree camera spin (Arrows, Z/C, or HUD spin buttons)
+        const keySpin =
+          (keys.has('arrowright') || keys.has('c') ? 1 : 0) -
+          (keys.has('arrowleft') || keys.has('z') ? 1 : 0);
+        const totalSpin = keySpin !== 0 ? keySpin : spinDirRef.current;
+
         let mx = 0;
         let my = 0;
         if (cameraViewRef.current === 'FIRST_PERSON') {
@@ -586,14 +612,24 @@ export function LasgunArena({
           mx = cos * fwd - sin * strafe;
           my = sin * fwd + cos * strafe;
 
-          // Keyboard yaw turn fallback with Left/Right arrows
-          if (keys.has('arrowleft')) p.angle -= 2.5 * dt;
-          if (keys.has('arrowright')) p.angle += 2.5 * dt;
+          if (totalSpin !== 0) {
+            p.angle += totalSpin * 2.5 * dt;
+          }
         } else {
-          if (keys.has('w') || keys.has('arrowup')) my -= 1;
-          if (keys.has('s') || keys.has('arrowdown')) my += 1;
-          if (keys.has('a') || keys.has('arrowleft')) mx -= 1;
-          if (keys.has('d') || keys.has('arrowright')) mx += 1;
+          if (totalSpin !== 0) {
+            cameraYawRef.current += totalSpin * 2.3 * dt;
+          }
+          const fwd =
+            (keys.has('w') || keys.has('arrowup') ? 1 : 0) -
+            (keys.has('s') || keys.has('arrowdown') ? 1 : 0);
+          const strafe = (keys.has('d') ? 1 : 0) - (keys.has('a') ? 1 : 0);
+          const yaw = cameraYawRef.current;
+          const fwdX = Math.sin(yaw);
+          const fwdY = -Math.cos(yaw);
+          const rightX = Math.cos(yaw);
+          const rightY = Math.sin(yaw);
+          mx = fwdX * fwd + rightX * strafe;
+          my = fwdY * fwd + rightY * strafe;
         }
 
         if (mx !== 0 || my !== 0) {
@@ -925,7 +961,7 @@ export function LasgunArena({
       // Game over
       if (p.hp <= 0) {
         lasgunAudio.stopBeam();
-        onGameOver({
+        onGameOverRef.current({
           hp: 0,
           maxHp: p.maxHp,
           heat: p.heat,
@@ -980,7 +1016,7 @@ export function LasgunArena({
         if (hudAccum >= 0.05) {
           hudAccum = 0;
           const s = simRef.current;
-          onHudUpdate({
+          onHudUpdateRef.current({
             hp: s.player.hp,
             maxHp: s.player.maxHp,
             heat: s.player.heat,
@@ -1069,6 +1105,7 @@ export function LasgunArena({
           pointerDown: pointerRef.current.down,
           screenShake: sim.screenShake,
           cameraView: cameraViewRef.current,
+          cameraYaw: cameraYawRef.current,
           gateOpen: gateOpenNow,
         },
         dt,
@@ -1094,7 +1131,7 @@ export function LasgunArena({
       r3d.dispose();
       renderer3dRef.current = null;
     };
-  }, [onGameOver, onHudUpdate]);
+  }, []);
 
   const handlePointerMove = (clientX: number, clientY: number) => {
     if (gameStateRef.current !== 'PLAYING') return;
@@ -1112,6 +1149,12 @@ export function LasgunArena({
       }
       lastClientRef.current = { x: clientX, y: clientY };
       return;
+    }
+
+    if (middleDragXRef.current !== null) {
+      const dx = clientX - middleDragXRef.current;
+      cameraYawRef.current += dx * 0.0075;
+      middleDragXRef.current = clientX;
     }
 
     const r3d = renderer3dRef.current;
@@ -1158,6 +1201,11 @@ export function LasgunArena({
         onPointerDown={(e) => {
           handlePointerMove(e.clientX, e.clientY);
           requestFpsPointerLock();
+          if (e.button === 1) {
+            e.preventDefault();
+            middleDragXRef.current = e.clientX;
+            return;
+          }
           if (e.button === 2) {
             onSwitchMode(fireMode === 'PULSE' ? 'BEAM' : 'PULSE');
             return;
@@ -1167,6 +1215,9 @@ export function LasgunArena({
           }
         }}
         onPointerUp={(e) => {
+          if (e.button === 1) {
+            middleDragXRef.current = null;
+          }
           if (e.button === 0) {
             pointerRef.current.down = false;
             lasgunAudio.stopBeam();
@@ -1174,6 +1225,7 @@ export function LasgunArena({
         }}
         onPointerLeave={() => {
           lastClientRef.current = null;
+          middleDragXRef.current = null;
           pointerRef.current.down = false;
           lasgunAudio.stopBeam();
         }}
@@ -1264,7 +1316,7 @@ export function LasgunArena({
 
       {gameState === 'PLAYING' && !wavePrep.insideArena && (
         <div className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 z-10 px-3.5 py-1.5 rounded bg-stone-900/90 border border-amber-800/45 text-stone-300 font-mono text-[11px] whitespace-nowrap">
-          WASD move · Mouse aim · Left Click fire · Right Click / Q Pulse/Beam · V camera
+          WASD move · ← → / Z C spin camera 360° · Mouse aim · Click fire · V switch view
         </div>
       )}
 
